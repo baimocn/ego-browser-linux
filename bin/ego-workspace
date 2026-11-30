@@ -45,7 +45,10 @@ exec /usr/bin/sdl-freerdp3 \
     "/u:${RDP_USER}" \
     /from-stdin \
     /cert:tofu \
-    /gfx:AVC444 \
+    /network:lan \
+    /gfx:RFX:on \
+    -wallpaper \
+    -themes \
     +clipboard \
     +dynamic-resolution \
     +auto-reconnect \
