@@ -1,0 +1,6 @@
+token.txt
+*.iso
+*.qcow2
+*.log
+.DS_Store
+__pycache__/

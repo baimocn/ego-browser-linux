@@ -1,0 +1,17 @@
+{
+  "name": "ego-browser-linux",
+  "displayName": "ego-browser (Linux KVM Bridge)",
+  "version": "1.0.0",
+  "description": "Run native Windows ego lite on Linux via KVM + VirtIOFS zero-copy bridge across AI coding harnesses",
+  "author": {
+    "name": "baimocn"
+  },
+  "homepage": "https://github.com/baimocn/ego-browser-linux",
+  "repository": "https://github.com/baimocn/ego-browser-linux",
+  "license": "MIT",
+  "keywords": ["browser", "automation", "ego", "linux", "kvm", "skill"],
+  "logo": "skills/ego-browser/assets/logo.png",
+  "category": "developer-tools",
+  "tags": ["browser", "automation", "linux"],
+  "skills": "./skills/"
+}

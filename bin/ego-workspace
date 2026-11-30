@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="/usr/local/bin:/usr/bin:/bin:${HOME}/.local/bin"
+
+CONF_DIR="${EGO_VM_CONF_DIR:-${HOME}/.config/ego-vm}"
+if [[ -f "${CONF_DIR}/env" ]]; then
+    # shellcheck source=/dev/null
+    source "${CONF_DIR}/env"
+fi
+
+VM_NAME="${EGO_VM_NAME:-ego-win}"
+LIBVIRT_URI="${EGO_LIBVIRT_URI:-qemu:///system}"
+RDP_IP="${EGO_VM_IP:-192.168.122.156}"
+RDP_PORT="${EGO_RDP_PORT:-3389}"
+RDP_USER="${EGO_RDP_USER:-baimo}"
+RDP_PASS="${EGO_RDP_PASS:-}"
+RDP_SIZE="${EGO_RDP_SIZE:-1600x1000}"
+
+if [[ -z "${RDP_PASS}" ]]; then
+    echo "Error: EGO_RDP_PASS is not set in ${CONF_DIR}/env" >&2
+    exit 1
+fi
+
+if pgrep -f "sdl-freerdp3.*${RDP_IP}" >/dev/null 2>&1; then
+    notify-send -t 3000 "ego lite" "窗口已在运行（请切换到对应工作区查看）" 2>/dev/null || true
+    exit 0
+fi
+
+state="$(virsh -c "${LIBVIRT_URI}" domstate "${VM_NAME}" 2>/dev/null | tr -d '[:space:]' || true)"
+if [[ "${state}" != "运行" && "${state}" != "running" ]]; then
+    notify-send -t 4000 "ego lite" "正在唤醒后台虚拟机 ${VM_NAME}..." 2>/dev/null || true
+    virsh -c "${LIBVIRT_URI}" start "${VM_NAME}" >/dev/null 2>&1 || true
+fi
+
+for _ in $(seq 1 45); do
+    if timeout 1 bash -c ">/dev/tcp/${RDP_IP}/${RDP_PORT}" 2>/dev/null; then
+        break
+    fi
+    sleep 1
+done
+
+exec /usr/bin/sdl-freerdp3 \
+    "/v:${RDP_IP}:${RDP_PORT}" \
+    /d:. \
+    "/u:${RDP_USER}" \
+    /from-stdin \
+    /cert:tofu \
+    /gfx:AVC444 \
+    +clipboard \
+    +dynamic-resolution \
+    +auto-reconnect \
+    "/size:${RDP_SIZE}" \
+    /t:"ego (AI Workspace)" \
+    /sound:sys:pulse <<< "${RDP_PASS}"
