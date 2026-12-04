@@ -308,7 +308,12 @@ class EgoAgentDaemon {
                             argBuilder.Append(QuoteArg(argList[i]));
                         }
 
-                        string exePath = @"C:\Program Files\Citro Labs\ego lite\Application\Current\ego-browser.exe";
+                        string activeExe = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                            @".local\share\ego\active_version_dir\ego-browser.exe");
+                        string exePath = File.Exists(activeExe)
+                            ? activeExe
+                            : @"C:\Program Files\Citro Labs\ego lite\Application\Current\ego-browser.exe";
                         SendJson(ns, 200, "OK", RunSubprocess(exePath, argBuilder.ToString(), stdinBytes, timeoutMs));
                         return;
                     }
